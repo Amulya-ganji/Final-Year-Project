@@ -1,0 +1,10 @@
+dataset/
+dataset_augmented/
+uploads/
+.ipynb_checkpoints/
+*.mp4
+*.db
+*.whl
+Models/
+samples/
+static/classification_dataset/

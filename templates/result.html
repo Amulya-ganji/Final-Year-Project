@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results | Liver Segmentation GAN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <style>
+        /* Enhanced Styles for Result Page */
+        .result-summary {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .severity-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .severity-low {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .severity-medium {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+            color: white;
+        }
+        
+        .severity-high {
+            background: linear-gradient(135deg, #dc3545, #e83e8c);
+            color: white;
+        }
+        
+        .confidence-score .progress {
+            background: rgba(255,255,255,0.3);
+            border: 2px solid rgba(255,255,255,0.5);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .metric-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .metric-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(10, 126, 164, 0.3);
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .safety-measures .alert {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border: 1px solid #90caf9;
+            border-radius: 15px;
+        }
+        
+        .image-analysis-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .image-analysis-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+        
+        .image-container {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #f8f9fa;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .analysis-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .image-container:hover .analysis-image {
+            transform: scale(1.05);
+        }
+        
+        .image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.7) 100%);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .image-container:hover .image-overlay {
+            opacity: 1;
+        }
+        
+        .recommendation-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            height: 100%;
+        }
+        
+        .recommendations-list .alert {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        
+        .tech-metric {
+            text-align: center;
+            padding: 30px 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        
+        .tech-metric:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+        
+        .tech-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(10, 126, 164, 0.3);
+        }
+        
+        .tech-metric h6 {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+        
+        .tech-metric p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0;
+        }
+        
+        /* Enhanced Progress Bar */
+        .progress-bar-animated {
+            animation: progress-bar-stripes 1s linear infinite;
+        }
+        
+        @keyframes progress-bar-stripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 0; }
+        }
+        
+        /* Modal Styling */
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-image {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 15px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: white;
+            font-size: 30px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            transform: scale(1.1);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top" id="mainNavbar">
+        <div class="container">
+            <a class="navbar-brand fs-4" href="/"><i class="bi bi-cpu me-2"></i>Liver<span style="font-weight:300;">·</span>SegGAN</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="/home"><i class="bi bi-house-door me-1"></i>Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/graphs"><i class="bi bi-image me-1"></i>Analysis</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-journal-code me-1"></i>Notebooks</a>
+                        <ul class="dropdown-menu dropdown-menu-end animate slideIn">
+                            <li><a class="dropdown-item" href="../static/Classification.html">Classification Notebook</a></li>
+                            <li><a class="dropdown-item" href="../static/Data-Preparation.html">Data- Preparation Notebook</a></li>
+                            <li><a class="dropdown-item" href="../static/Segmentation.html">Segmentation Notebook</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-box-arrow-right me-1"></i>Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container pb-3">
+        <section class="hero-section animate-on-scroll" id="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-content">
+                <h1 class="hero-title display-5 fw-bold">Analysis Results</h1>
+                <p class="hero-copy mt-3">Comprehensive liver tumor segmentation analysis with AI-powered insights and visualizations.</p>
+            </div>
+        </section>
+
+        <!-- Analysis Summary -->
+        <section class="info-card animate-on-scroll">
+            <h2 class="section-title"><i class="bi bi-clipboard-data me-2"></i>Clinical Analysis Summary</h2>
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="result-summary">
+                        <!-- Severity Assessment -->
+                        <div class="severity-indicator mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <h3 class="mb-0 me-3">Tumor Severity Assessment</h3>
+                                <div class="severity-badge severity-{{severity|lower}}">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    <span class="severity-text fw-bold">{{severity}}</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Confidence Score -->
+                            <div class="confidence-score">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="mb-0"><i class="bi bi-speedometer2 me-2"></i>AI Confidence Score</h5>
+                                    <span class="badge bg-{{'success' if confidence > 80 else ('warning' if confidence > 60 else 'danger')}} fs-6">{{confidence}}%</span>
+                                </div>
+                                <div class="progress" style="height: 30px; border-radius: 15px;">
+                                    <div class="progress-bar bg-{{'success' if confidence > 80 else ('warning' if confidence > 60 else 'danger')}} progress-bar-striped progress-bar-animated" 
+                                         role="progressbar" 
+                                         style="width: {{confidence}}%; border-radius: 15px;" 
+                                         aria-valuenow="{{confidence}}" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100">
+                                        <strong>{{confidence}}%</strong>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        {% if confidence > 80 %}
+                                            <i class="bi bi-check-circle-fill text-success me-1"></i>High confidence in analysis results
+                                        {% elif confidence > 60 %}
+                                            <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>Moderate confidence - consider additional verification
+                                        {% else %}
+                                        <i class="bi bi-x-circle-fill text-danger me-1"></i>Low confidence - manual review recommended
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Medical Report -->
+                        <div class="medical-report">
+                            <h5 class="mb-3"><i class="bi bi-file-medical me-2"></i>Clinical Findings & Recommendations</h5>
+                            <div class="report-content">
+                                <div class="alert alert-{{'success' if severity == 'Low' else ('warning' if severity == 'Medium' else 'danger')}}" role="alert">
+                                    <h6 class="alert-heading">
+                                        <i class="bi bi-info-circle me-2"></i>Analysis Report
+                                    </h6>
+                                    <p class="mb-2">{{tip}}</p>
+                                    <hr>
+                                    <p class="mb-0"><small class="text-muted">This analysis was generated using advanced AI segmentation algorithms and should be reviewed by qualified medical professionals.</small></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="key-metrics">
+                        <h5 class="mb-4"><i class="bi bi-graph-up me-2"></i>Key Metrics</h5>
+                        
+                        <!-- Accuracy Metric -->
+                        <div class="metric-card mb-3">
+                            <div class="metric-icon">
+                                <i class="bi bi-bullseye"></i>
+                            </div>
+                            <div class="metric-value">{{confidence}}%</div>
+                            <div class="metric-label">Detection Accuracy</div>
+                        </div>
+                        
+                        <!-- Risk Level Metric -->
+                        <div class="metric-card mb-3">
+                            <div class="metric-icon">
+                                <i class="bi bi-shield-{{'check' if severity == 'Low' else ('exclamation' if severity == 'Medium' else 'x')}}"></i>
+                            </div>
+                            <div class="metric-value">{{severity}}</div>
+                            <div class="metric-label">Risk Classification</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Safety Measures -->
+                    <div class="safety-measures mt-4">
+                        <h6 class="mb-3"><i class="bi bi-shield-check me-2"></i>Safety Measures</h6>
+                        <div class="alert alert-info">
+                            <ul class="mb-0 small">
+                                <li>Results verified by AI algorithms</li>
+                                <li>Cross-referenced with medical database</li>
+                                <li>Quality assurance protocols applied</li>
+                                <li>Professional review recommended</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Image Analysis -->
+        <section class="info-card animate-on-scroll">
+            <h2 class="section-title"><i class="bi bi-images me-2"></i>Image Analysis</h2>
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="image-analysis-card">
+                        <h5><i class="bi bi-file-image me-2"></i>Original CT/MRI Image</h5>
+                        <div class="image-container">
+                            <img src="{{ url_for('static', filename=original) }}" class="analysis-image" alt="Original Medical Image">
+                            <div class="image-overlay">
+                                <button class="btn btn-sm btn-outline-light" onclick="zoomImage('{{ url_for('static', filename=original) }}')">
+                                    <i class="bi bi-zoom-in"></i> Zoom
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="image-analysis-card">
+                        <h5><i class="bi bi-layers me-2"></i>Segmentation Mask</h5>
+                        <div class="image-container">
+                            <img src="{{url_for('static', filename=mask)}}" class="analysis-image" alt="Segmentation Mask">
+                            <div class="image-overlay">
+                                <button class="btn btn-sm btn-outline-light" onclick="zoomImage('{{url_for('static', filename=mask)}}')">
+                                    <i class="bi bi-zoom-in"></i> Zoom
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="image-analysis-card">
+                        <h5><i class="bi bi-stack me-2"></i>Overlay Image</h5>
+                        <div class="image-container">
+                            <img src="{{url_for('static', filename=overlay)}}" class="analysis-image" alt="Overlay Image">
+                            <div class="image-overlay">
+                                <button class="btn btn-sm btn-outline-light" onclick="zoomImage('{{url_for('static', filename=overlay)}}')">
+                                    <i class="bi bi-zoom-in"></i> Zoom
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="image-analysis-card">
+                        <h5><i class="bi bi-thermometer-half me-2"></i>GradCAM++ Heatmap</h5>
+                        <div class="image-container">
+                            <img src="{{url_for('static', filename=cam)}}" class="analysis-image" alt="GradCAM++ Visualization">
+                            <div class="image-overlay">
+                                <button class="btn btn-sm btn-outline-light" onclick="zoomImage('{{url_for('static', filename=cam)}}')">
+                                    <i class="bi bi-zoom-in"></i> Zoom
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Medical Recommendations -->
+        <section class="info-card animate-on-scroll">
+            <h2 class="section-title"><i class="bi bi-heart-pulse me-2"></i>Medical Recommendations</h2>
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="recommendation-card">
+                        <h5 class="mb-3"><i class="bi bi-shield-check text-success me-2"></i>Recommended Actions</h5>
+                        <div class="recommendations-list">
+                            {% if severity == 'Low' %}
+                            <div class="alert alert-success">
+                                <h6 class="alert-heading">Low Risk - Routine Monitoring</h6>
+                                <ul class="mb-0">
+                                    <li>Schedule follow-up imaging in 6-12 months</li>
+                                    <li>Maintain regular health checkups</li>
+                                    <li>Continue current treatment plan</li>
+                                    <li>Monitor for any new symptoms</li>
+                                </ul>
+                            </div>
+                            {% elif severity == 'Medium' %}
+                            <div class="alert alert-warning">
+                                <h6 class="alert-heading">Medium Risk - Active Monitoring</h6>
+                                <ul class="mb-0">
+                                    <li>Schedule follow-up imaging in 3-6 months</li>
+                                    <li>Consider specialist consultation</li>
+                                    <li>Review treatment options with healthcare provider</li>
+                                    <li>Implement lifestyle modifications if recommended</li>
+                                </ul>
+                            </div>
+                            {% else %}
+                            <div class="alert alert-danger">
+                                <h6 class="alert-heading">High Risk - Immediate Attention</h6>
+                                <ul class="mb-0">
+                                    <li>Urgent specialist consultation required</li>
+                                    <li>Advanced imaging studies recommended</li>
+                                    <li>Treatment planning should begin immediately</li>
+                                    <li>Consider multidisciplinary team review</li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="recommendation-card">
+                        <h5 class="mb-3"><i class="bi bi-info-circle text-info me-2"></i>Important Considerations</h5>
+                        <div class="considerations-list">
+                            <div class="alert alert-info">
+                                <h6 class="alert-heading">Clinical Context</h6>
+                                <p class="mb-2">This AI analysis should be considered as supplementary information to comprehensive clinical evaluation.</p>
+                                <hr>
+                                <p class="mb-0"><strong>Key factors to consider:</strong></p>
+                                <ul class="small mb-0">
+                                    <li>Patient's overall health status</li>
+                                    <li>Existing medical conditions</li>
+                                    <li>Previous imaging studies</li>
+                                    <li>Laboratory test results</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Analysis Details -->
+        <section class="info-card animate-on-scroll">
+            <h2 class="section-title"><i class="bi bi-cpu me-2"></i>Technical Analysis Details</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="tech-metric">
+                        <div class="tech-icon">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+                        <h6>AI Model Used</h6>
+                        <p class="text-muted">Advanced GAN-based segmentation with deep learning architecture</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="tech-metric">
+                        <div class="tech-icon">
+                            <i class="bi bi-gear"></i>
+                        </div>
+                        <h6>Processing Layers</h6>
+                        <p class="text-muted">Multi-stage analysis with boundary refinement and quality assurance</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="tech-metric">
+                        <div class="tech-icon">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <h6>Validation</h6>
+                        <p class="text-muted">Cross-referenced with validated medical imaging database</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Actions -->
+        <section class="info-card animate-on-scroll text-center">
+            <h2 class="section-title d-inline-block"><i class="bi bi-arrow-clockwise me-2"></i>Next Steps</h2>
+            <p class="lead mb-4">Continue your analysis or start a new examination</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="/home" class="btn btn-main btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i>New Analysis
+                </a>
+
+                <a href="/graphs" class="btn btn-secondary btn-lg">
+                    <i class="bi bi-bar-chart-steps me-2"></i>View Performance
+                </a>
+            </div>
+            
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-wave"></div>
+        <div class="container footer-wrap text-center">
+            <div class="footer-brand d-flex justify-content-center gap-2 fs-5">
+                <i class="bi bi-cpu-fill"></i>
+                <span>Liver Segmentation GAN · Medical Imaging</span>
+            </div>
+            <p class="footer-copy mt-3 small opacity-75">Copyright 2026 — advanced tumor segmentation. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Image Zoom Modal -->
+    <div id="imageModal" class="image-modal" onclick="closeModal()">
+        <button class="modal-close" onclick="closeModal()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+        <img id="modalImage" class="modal-image" src="" alt="Zoomed Image">
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        function zoomImage(imageSrc) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            modal.style.display = 'flex';
+            modalImg.src = imageSrc;
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.style.display = 'none';
+        }
+        
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

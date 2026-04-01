@@ -1,0 +1,125 @@
+LIVERSEG WORKFLOW
+======================
+
+1) SEGMENTATION 
+	- Input folders:
+  		- dataset/images
+  		- dataset/masks
+	- Data handling:
+  		- Image-mask pairs are matched by filename.
+  		- Images resized to 256x256; masks converted to binary.
+  		- Train/validation split with train_test_split.
+	- Models trained:
+  		- GNetLight
+  		- RU-Net
+	- Saved model files:
+  		- Models/segment/GNetLight.pth
+  		- Models/segment/RUNet.pth
+	- Output artifact used later:
+  		- Models/segment/RUNet.pth 
+
+2) DATA PREPARATION 
+   	- Loads segmentation model from:
+  		- Models/segment/RUNet.pth
+	- Reads source images from:
+  		- dataset/images
+	- For each image:
+  		- Predicts segmentation mask using RU-Net.
+  		- Computes tumor ratio from mask pixels.
+  		- Assigns grade based on ratio thresholds.
+	- Grade rules:
+  		- Grade_0 if ratio < 0.002
+  		- Grade_1 if 0.002 <= ratio < 0.01
+  		- Grade_2 if ratio >= 0.01
+	- Creates and fills classification dataset:
+  		- classification_dataset/Grade_0
+  		- classification_dataset/Grade_1
+  		- classification_dataset/Grade_2
+	- Output artifact used later:
+  		- classification_dataset
+
+3) CLASSIFICATION 
+	- Stage A: cGAN preparation and training
+  		- Uses ImageFolder("dataset") with grayscale 128x128 transform for GAN training.
+  		- Splits GAN dataset into train/validation (80/20).
+  		- Selects minority class index 1 for targeted generation.
+  		- Trains conditional GAN (Generator + Discriminator) for class-conditional synthesis.
+
+	- Stage B: Dataset augmentation
+  		- Copies base class folders:
+    		- classification_dataset -> dataset_augmented
+  		- Generates synthetic images for Grade_1:
+   			 - 8000 images added
+    			- Saved as: dataset_augmented/Grade_1/synthetic_*.png
+
+	- Stage C: Classifier training dataset setup
+  		- Main classifier data directory:
+    			- DATA_DIR = dataset_augmented
+  		- Output directory for classifier checkpoints:
+    			- OUT_DIR = Models/classify
+  		- Class folders expected:
+    			- Grade_0, Grade_1, Grade_2
+  		- Builds sample list by scanning all class folders.
+  			- Performs stratified train/validation split.
+
+	- Stage D: Classification preprocessing
+  		- Loads images as grayscale.
+  		- Resizes to 299x299.
+  		- Converts to tensor, then repeats channel to 3 channels.
+  		- Applies normalization with mean/std [0.5, 0.5, 0.5].
+  		- Training transforms include augmentation (flip/rotation/affine).
+
+	- Stage E: Model training setup
+  		- Uses class-weighted CrossEntropyLoss (inverse frequency weighting).
+  		- Optimizer: AdamW.
+  		- Scheduler: CosineAnnealingLR.
+  		- Trains multiple backbones:
+    			- AlexNet
+    			- VGG19
+    			- ResNet18
+    			- Xception
+    			- ConvNeXt-Tiny
+
+	- Stage F: Evaluation and saving
+  		- Evaluation metrics include:
+   			 - Accuracy, Precision, Recall, F1-score
+    			- Confusion matrix
+    			- ROC-AUC (class-wise + aggregate)
+
+  		- Save the best performance model
+
+
+4) FRONTEND / INFERENCE PIPELINE (app.py)
+	- Runtime folders:
+  		- Upload input: uploads/
+  		- Result images: static/results/
+
+	- Models loaded at app start:
+  		- Segmentation model (RU-Net): models/segment/RUNet.pth
+  		- Classification model (VGG19): models/classify/vgg19.pth
+
+	- /predict request flow:
+  		- Accept uploaded image and save to uploads.
+  		- Save/display original image in static/results.
+  		- Segmentation branch:
+    			- RGB -> resize 256x256 -> tensor -> RU-Net inference.
+    			- Threshold mask at 0.5.
+    			- Resize predicted mask back to original image size.
+    			- Save mask image: static/results/mask.png
+    			- Create red overlay on tumor pixels.
+    			- Save overlay image: static/results/overlay.png
+  		- Classification branch:
+    			- Grayscale -> resize 299x299 -> tensor.
+    			- Repeat to 3 channels and normalize.
+    			- VGG19 inference -> softmax probability.
+    			- Predicted class mapped to severity label (Low/Medium/High).
+    			- Confidence = max softmax probability (%).
+  		- Explainability:
+    			- Generate Grad-CAM heatmap from classifier features.
+    			- Save Grad-CAM image: static/results/gradcam.png
+  		- Return rendered result page with:
+    			- Severity label
+    			- Confidence score
+    			- Tip text
+    			- mask, overlay, and Grad-CAM visuals
+

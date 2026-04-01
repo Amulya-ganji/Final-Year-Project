@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Performance & Visualization | Liver Segmentation GAN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/graphs.css') }}">
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top" id="mainNavbar">
+        <div class="container">
+            <a class="navbar-brand fs-4" href="/"><i class="bi bi-cpu me-2"></i>Liver<span style="font-weight:300;">·</span>SegGAN</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="/home"><i class="bi bi-house-door me-1"></i>Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/graphs"><i class="bi bi-bar-chart-steps me-1"></i>Graphs</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-journal-code me-1"></i>Notebooks</a>
+                        <ul class="dropdown-menu dropdown-menu-end animate slideIn">
+                            <li><a class="dropdown-item" href="../static/Classification.html">Classification Notebook</a></li>
+                            <li><a class="dropdown-item" href="../static/Data-Preparation.html">Data- Preparation Notebook</a></li>
+                            <li><a class="dropdown-item" href="../static/Segmentation.html">Segmentation Notebook</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-box-arrow-right me-1"></i>Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container pb-3">
+        <section class="hero-section animate-on-scroll" id="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-content">
+                <h1 class="hero-title display-5 fw-bold">Model Performance & Visualization</h1>
+                <p class="hero-copy mt-3">Comprehensive analysis of liver tumor segmentation using GANs with advanced deep learning insights and medical image processing results.</p>
+            </div>
+        </section>
+
+        <!-- Section Navigation -->
+        <div class="section-nav animate-on-scroll">
+            <div class="d-flex gap-3">
+                <button class="section-btn active" onclick="showSection('binary')">
+                    <i class="bi bi-diagram-3 me-2"></i>Tumor Detection
+                </button>
+                <button class="section-btn" onclick="showSection('case')">
+                    <i class="bi bi-layers me-2"></i>GAN Segmentation
+                </button>
+            </div>
+        </div>
+
+        <!-- Binary Classification Section -->
+        <section id="binary-section" class="graph-section active">
+            <h2 class="section-title animate-on-scroll">Tumor Detection Results</h2>
+            
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6 animate-on-scroll">
+                    <div class="graph-card">
+                        <div class="graph-header">
+                            <div class="graph-title">
+                                <div class="graph-icon">
+                                    <i class="bi bi-check-circle"></i>
+                                </div>
+                                <span>Confusion Matrix</span>
+                            </div>
+                        </div>
+                        <p class="graph-description">Confusion matrix showing true positives, false positives, true negatives, and false negatives for tumor classification.</p>
+                        <div class="graph-image-container">
+                            <img src="../static/graphs/download.png" alt="Sample Classification Outcome" class="graph-image">
+                            <button class="zoom-btn" onclick="zoomImage('../static/graphs/download.png')">
+                                <i class="bi bi-zoom-in"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 animate-on-scroll">
+                    <div class="graph-card">
+                        <div class="graph-header">
+                            <div class="graph-title">
+                                <div class="graph-icon">
+                                    <i class="bi bi-grid-3x3"></i>
+                                </div>
+                                <span>Roc Curve</span>
+                            </div>
+                        </div>
+                        <p class="graph-description">ROC curve showing the trade-off between true positive rate and false positive rate for tumor detection models.</p>
+                        <div class="graph-image-container">
+                            <img src="../static/graphs/download (1).png" alt="Correlation Matrix" class="graph-image">
+                            <button class="zoom-btn" onclick="zoomImage('../static/graphs/download (1).png')">
+                                <i class="bi bi-zoom-in"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 animate-on-scroll">
+                    <div class="graph-card">
+                        <div class="graph-header">
+                            <div class="graph-title">
+                                <div class="graph-icon">
+                                    <i class="bi bi-table"></i>
+                                </div>
+                                <span>Accuracy of all Models</span>
+                            </div>
+                        </div>
+                        <p class="graph-description">Comparison of accuracy scores across different tumor detection models and algorithms.</p>
+                        <div class="graph-image-container">
+                            <img src="../static/graphs/download (2).png" alt="Confusion Matrix" class="graph-image">
+                            <button class="zoom-btn" onclick="zoomImage('../static/graphs/download (2).png')">
+                                <i class="bi bi-zoom-in"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 animate-on-scroll">
+                    <div class="graph-card">
+                        <div class="graph-header">
+                            <div class="graph-title">
+                                <div class="graph-icon">
+                                    <i class="bi bi-bullseye"></i>
+                                </div>
+                                <span>Precision of All Models</span>
+                            </div>
+                        </div>
+                        <p class="graph-description">Precision scores comparison showing the proportion of correctly identified positive predictions across models.</p>
+                        <div class="graph-image-container">
+                            <img src="../static/graphs/download (3).png" alt="Precision of All Models" class="graph-image">
+                            <button class="zoom-btn" onclick="zoomImage('../static/graphs/download (3).png')">
+                                <i class="bi bi-zoom-in"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 animate-on-scroll">
+                    <div class="graph-card">
+                        <div class="graph-header">
+                            <div class="graph-title">
+                                <div class="graph-icon">
+                                    <i class="bi bi-crosshair"></i>
+                                </div>
+                                <span>Recall of All Models</span>
+                            </div>
+                        </div>
+                        <p class="graph-description">Recall scores comparison showing the sensitivity of models in detecting actual tumor cases.</p>
+                        <div class="graph-image-container">
+                            <img src="../static/graphs/download (4).png" alt="Recall of All Models" class="graph-image">
+                            <button class="zoom-btn" onclick="zoomImage('../static/graphs/download (4).png')">
+                                <i class="bi bi-zoom-in"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 animate-on-scroll">
+                    <div class="graph-card">
+                        <div class="graph-header">
+                            <div class="graph-title">
+                                <div class="graph-icon">
+                                    <i class="bi bi-arrow-repeat"></i>
+                                </div>
+                                <span>F1-Score of All Models</span>
+                            </div>
+                        </div>
+                        <p class="graph-description">F1-Score comparison showing the harmonic mean of precision and recall across different models.</p>
+                        <div class="graph-image-container">
+                            <img src="../static/graphs/download (5).png" alt="F1-Score of All Models" class="graph-image">
+                            <button class="zoom-btn" onclick="zoomImage('../static/graphs/download (5).png')">
+                                <i class="bi bi-zoom-in"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- CASE Framework Section -->
+        <section id="case-section" class="graph-section">
+            <h2 class="section-title animate-on-scroll">GAN Segmentation Results</h2>
+            
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6 animate-on-scroll">
+                    <div class="graph-card">
+                        <div class="graph-header">
+                            <div class="graph-title">
+                                <div class="graph-icon">
+                                    <i class="bi bi-table"></i>
+                                </div>
+                                <span>DICE By Model</span>
+                            </div>
+                        </div>
+                        <p class="graph-description">DICE coefficient scores measuring overlap accuracy between predicted and actual tumor segmentations.</p>
+                        <div class="graph-image-container">
+                            <img src="../static/graphs/download (6).png" alt="DICE By Model" class="graph-image">
+                            <button class="zoom-btn" onclick="zoomImage('../static/graphs/download (6).png')">
+                                <i class="bi bi-zoom-in"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 animate-on-scroll">
+                    <div class="graph-card">
+                        <div class="graph-header">
+                            <div class="graph-title">
+                                <div class="graph-icon">
+                                    <i class="bi bi-bullseye"></i>
+                                </div>
+                                <span>IoU by Model</span>
+                            </div>
+                        </div>
+                        <p class="graph-description">Intersection over Union (IoU) scores comparing pixel-level accuracy of segmentation models.</p>
+                        <div class="graph-image-container">
+                            <img src="../static/graphs/download (7).png" alt="CASE Accuracy" class="graph-image">
+                            <button class="zoom-btn" onclick="zoomImage('../static/graphs/download (7).png')">
+                                <i class="bi bi-zoom-in"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 animate-on-scroll">
+                    <div class="graph-card">
+                        <div class="graph-header">
+                            <div class="graph-title">
+                                <div class="graph-icon">
+                                    <i class="bi bi-crosshair"></i>
+                                </div>
+                                <span>Pixel by Model</span>
+                            </div>
+                        </div>
+                        <p class="graph-description">Pixel-wise accuracy comparison showing the percentage of correctly classified pixels across models.</p>
+                        <div class="graph-image-container">
+                            <img src="../static/graphs/download (8).png" alt="CASE Precision" class="graph-image">
+                            <button class="zoom-btn" onclick="zoomImage('../static/graphs/download (8).png')">
+                                <i class="bi bi-zoom-in"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-wave"></div>
+        <div class="container footer-wrap text-center">
+            <div class="footer-brand d-flex justify-content-center gap-2 fs-5">
+                <i class="bi bi-cpu-fill"></i>
+                <span>Liver Segmentation GAN · Medical Imaging</span>
+            </div>
+            <p class="footer-copy mt-3 small opacity-75">Copyright © 2026 — advanced tumor segmentation. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Image Zoom Modal -->
+    <div id="imageModal" class="image-modal" onclick="closeModal()">
+        <button class="modal-close" onclick="closeModal()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+        <img id="modalImage" class="modal-image" src="" alt="Zoomed Image">
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/graphs.js') }}"></script>
+</body>
+</html>

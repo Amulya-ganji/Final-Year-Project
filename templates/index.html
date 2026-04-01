@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liver Tumor Segmentation using GAN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top" id="mainNavbar">
+        <div class="container">
+            <a class="navbar-brand fs-4" href="/"><i class="bi bi-cpu me-2"></i>Liver<span style="font-weight:300;">·</span>SegGAN</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link active" href="/"><i class="bi bi-heart-pulse me-1"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/signup"><i class="bi bi-person-plus me-1"></i>Register</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container pb-3">
+        <section class="hero-section animate-on-scroll" id="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-content">
+                <h1 class="hero-title display-5 fw-bold">Advanced Liver Tumor Segmentation <br> <span style="background: rgba(255,255,255,0.15); border-radius: 60px; padding: 0.1rem 1.2rem;">using Generative Adversarial Networks</span></h1>
+                <p class="hero-copy mt-3">State-of-the-art medical image segmentation using deep learning and GANs for precise liver tumor detection and analysis.</p>
+                <div class="mt-4">
+                    <a class="btn btn-main me-3" href="/logon"><i class="bi bi-image me-2"></i>Start Analysis</a>
+                    
+                </div>
+            </div>
+        </section>
+
+        <!-- Project Overview -->
+        <section class="info-card animate-on-scroll">
+            <h2 class="section-title"><i class="bi bi-info-circle me-2"></i>Project Overview</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <p>This project implements an <strong>advanced GAN-based segmentation system</strong> for accurate detection and delineation of liver tumors from medical imaging data.</p>
+                    <p>The system combines <strong>deep learning architectures</strong>, <strong>generative adversarial networks</strong>, and <strong>advanced image processing</strong> for precise medical image analysis.</p>
+                    <div class="mt-3">
+                        <h6 class="fw-semibold text-primary mb-2"><i class="bi bi-check-circle me-2"></i>Key Capabilities</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="bi bi-arrow-right-short text-primary me-2"></i>Automatic liver tumor detection using deep neural networks</li>
+                            <li class="mb-2"><i class="bi bi-arrow-right-short text-primary me-2"></i>Precise segmentation masks with GAN-based refinement</li>
+                            <li class="mb-2"><i class="bi bi-arrow-right-short text-primary me-2"></i>Real-time analysis of CT and MRI medical images</li>
+                            <li class="mb-2"><i class="bi bi-arrow-right-short text-primary me-2"></i>Advanced visualization with GradCAM++ explanations</li>
+                            <li class="mb-0"><i class="bi bi-arrow-right-short text-primary me-2"></i>Web-based interface for medical professionals</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="model-card">
+                        <div class="model-icon"><i class="bi bi-brain"></i></div>
+                        <div class="model-name">Stage 1: Tumor Detection</div>
+                        <div class="model-desc">Deep CNN-based detection of potential tumor regions in liver medical images</div>
+                    </div>
+                    <div class="model-card">
+                        <div class="model-icon"><i class="bi bi-layers"></i></div>
+                        <div class="model-name">Stage 2: GAN Segmentation</div>
+                        <div class="model-desc">Generative Adversarial Network for precise tumor boundary delineation and mask generation</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Key Features -->
+        <section class="info-card animate-on-scroll">
+            <h2 class="section-title"><i class="bi bi-star me-2"></i>Key Features</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+                        <h5 class="fw-semibold">GAN Architecture</h5>
+                        <p class="text-muted">Advanced generative adversarial networks for precise medical image segmentation</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h5 class="fw-semibold">Deep Learning</h5>
+                        <p class="text-muted">Convolutional neural networks with attention mechanisms for feature extraction</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;">
+                            <i class="bi bi-graph-up"></i>
+                        </div>
+                        <h5 class="fw-semibold">Visual Analysis</h5>
+                        <p class="text-muted">Comprehensive visualization with segmentation masks and GradCAM++ heatmaps</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action -->
+        <section class="info-card animate-on-scroll text-center">
+            <h2 class="section-title d-inline-block"><i class="bi bi-image me-2"></i>Ready to Analyze?</h2>
+            <p class="lead mb-4">Start using our advanced liver tumor segmentation system for medical image analysis</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a class="btn btn-main" href="/logon"><i class="bi bi-play-circle me-2"></i>Get Started</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-wave"></div>
+        <div class="container footer-wrap text-center">
+            <div class="footer-brand d-flex justify-content-center gap-2 fs-5">
+                <i class="bi bi-cpu-fill"></i>
+                <span>Liver Segmentation GAN · Medical Imaging</span>
+            </div>
+            <p class="footer-copy mt-3 small opacity-75">Copyright © 2026 — advanced tumor segmentation. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

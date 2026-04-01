@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Image | Liver Segmentation GAN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <style>
+        /* Enhanced Upload Section Styles - Using Original Color Palette */
+        .section-header {
+            margin-bottom: 3rem;
+        }
+        
+        .section-subtitle {
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            color: var(--text-muted);
+        }
+        
+        .upload-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            border: 1px solid var(--line);
+            backdrop-filter: blur(var(--card-blur));
+        }
+        
+        .upload-area {
+            background: linear-gradient(135deg, var(--bg-accent) 0%, var(--bg-main) 100%);
+            border: 3px dashed var(--line);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-area.drag-over {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--bg-accent) 0%, #b8d4e1 100%);
+            transform: scale(1.02);
+        }
+        
+        .upload-icon-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 8px 25px rgba(10, 126, 164, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .upload-title {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 1.5rem;
+        }
+        
+        .upload-subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+        
+        .file-input-section {
+            margin: 2rem 0;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-input-label {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(10, 126, 164, 0.3);
+        }
+        
+        .file-input-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(10, 126, 164, 0.4);
+        }
+        
+        .file-info {
+            background: rgba(10, 126, 164, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 15px;
+            padding: 15px 20px;
+        }
+        
+        .file-preview {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .file-details {
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            color: var(--primary-dark);
+        }
+        
+        .action-section {
+            margin-top: 2rem;
+        }
+        
+        .action-section .btn {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .action-section .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .action-section .btn:hover::before {
+            left: 100%;
+        }
+        
+        .info-section {
+            margin-top: 3rem;
+        }
+        
+        .info-card-alt {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--line);
+            height: 100%;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(var(--card-blur));
+        }
+        
+        .info-card-alt:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-intense);
+        }
+        
+        .info-title {
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .info-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: flex-start;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+        
+        .info-list li i {
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .upload-title {
+                font-size: 1.3rem;
+            }
+            
+            .upload-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            .file-input-label {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top" id="mainNavbar">
+        <div class="container">
+            <a class="navbar-brand fs-4" href="/"><i class="bi bi-cpu me-2"></i>Liver<span style="font-weight:300;">·</span>SegGAN</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link active" href="/home"><i class="bi bi-house-door me-1"></i>Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/graphs"><i class="bi bi-image me-1"></i>Analysis</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-journal-code me-1"></i>Notebooks</a>
+                        <ul class="dropdown-menu dropdown-menu-end animate slideIn">
+                            <li><a class="dropdown-item" href="../static/Classification.html">Classification Notebook</a></li>
+                            <li><a class="dropdown-item" href="../static/Data-Preparation.html">Data- Preparation Notebook</a></li>
+                            <li><a class="dropdown-item" href="../static/Segmentation.html">Segmentation Notebook</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-box-arrow-right me-1"></i>Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container pb-3">
+        <section class="hero-section animate-on-scroll" id="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-content">
+                <h1 class="hero-title display-5 fw-bold">Upload Medical Image</h1>
+                <p class="hero-copy mt-3">Upload your CT or MRI scan for advanced liver tumor segmentation using our GAN-based analysis system.</p>
+            </div>
+        </section>
+
+        <section class="info-card animate-on-scroll">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 col-xl-8">
+                    <div class="upload-section">
+                        <div class="section-header text-center mb-5">
+                            <h2 class="section-title"><i class="bi bi-cloud-upload me-2"></i>Medical Image Analysis</h2>
+                            <p class="section-subtitle text-muted">Upload your medical image for AI-powered liver tumor detection and segmentation</p>
+                        </div>
+                        
+                        <div class="upload-container">
+                            <div class="upload-area" id="uploadArea">
+                                <div class="upload-content text-center p-5">
+                                    <div class="upload-icon-wrapper mb-4">
+                                        <div class="upload-icon">
+                                            <i class="bi bi-file-image"></i>
+                                        </div>
+                                    </div>
+                                    <h3 class="upload-title mb-3">Upload Medical Image</h3>
+                                    <p class="upload-subtitle text-muted mb-4">Drag & drop your image here or click to browse</p>
+                                    
+                                    <form action="/predict" method="POST" enctype="multipart/form-data" id="uploadForm">
+                                        <div class="file-input-section">
+                                            <input type="file" name="image" id="fileInput" class="file-input" accept="image/*" required>
+                                            <label for="fileInput" class="file-input-label">
+                                                <i class="bi bi-folder2-open me-2"></i>
+                                                <span>Choose Medical Image</span>
+                                            </label>
+                                        </div>
+                                        
+                                        <div id="fileInfo" class="file-info mt-4" style="display: none;">
+                                            <div class="file-preview">
+                                                <div class="file-details">
+                                                    <i class="bi bi-file-earmark-image me-2"></i>
+                                                    <span id="fileName"></span>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="clearFile()">
+                                                        <i class="bi bi-x"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="action-section mt-4">
+                                            <button type="submit" class="btn btn-main btn-lg px-5" id="analyzeBtn" disabled>
+                                                <i class="bi bi-cpu me-2"></i>
+                                                <span>Analyze Tumor</span>
+                                                <i class="bi bi-arrow-right ms-2"></i>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="info-section mt-5">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="info-card-alt">
+                                        <h5 class="info-title"><i class="bi bi-shield-check me-2"></i>Requirements</h5>
+                                        <ul class="info-list">
+                                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Medical imaging formats: DICOM, PNG, JPG, JPEG</li>
+                                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Maximum file size: 50MB</li>
+                                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Recommended resolution: 512x512 pixels or higher</li>
+                                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Clear liver region visibility required</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info-card-alt">
+                                        <h5 class="info-title"><i class="bi bi-info-circle me-2"></i>Analysis Features</h5>
+                                        <ul class="info-list">
+                                            <li><i class="bi bi-cpu-fill text-primary me-2"></i>AI-powered tumor detection</li>
+                                            <li><i class="bi bi-layers-fill text-primary me-2"></i>GAN-based segmentation</li>
+                                            <li><i class="bi bi-thermometer-half text-primary me-2"></i>GradCAM++ visualization</li>
+                                            <li><i class="bi bi-file-medical-fill text-primary me-2"></i>Clinical recommendations</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-wave"></div>
+        <div class="container footer-wrap text-center">
+            <div class="footer-brand d-flex justify-content-center gap-2 fs-5">
+                <i class="bi bi-cpu-fill"></i>
+                <span>Liver Segmentation GAN · Medical Imaging</span>
+            </div>
+            <p class="footer-copy mt-3 small opacity-75">Copyright 2026 — advanced tumor segmentation. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        
+        // Handle file selection
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                fileName.textContent = `Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+                fileInfo.style.display = 'block';
+                analyzeBtn.disabled = false;
+            }
+        });
+        
+        // Handle drag and drop
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                const event = new Event('change', { bubbles: true });
+                fileInput.dispatchEvent(event);
+            }
+        });
+        
+        // Clear file function
+        function clearFile() {
+            fileInput.value = '';
+            fileInfo.style.display = 'none';
+            analyzeBtn.disabled = true;
+        }
+    </script>
+</body>
+</html>
